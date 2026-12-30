@@ -44,7 +44,7 @@ internal abstract class DockWidget : Border
         "pano" => new ClipboardWidget(app, entry),
         "dosyalar" => new FilesWidget(app, entry),
         "personel" => new PersonnelCard(app, entry),
-        "drop" => new LaunchWidget(app, entry, "Çentik Drop", "Telefon ↔ PC", "QR ile aktar", () => FeatureWindows.Drop(app)),
+        "drop" => new LaunchWidget(app, entry, "Çentik Drop", "Bulutsuz · Telefon ↔ PC", "QR ile aktar", () => FeatureWindows.Drop(app)),
         "ai" => new LaunchWidget(app, entry, "Çentik AI", "Yerel ve web", "Asistana sor", () => FeatureWindows.AI(app)),
         "kontrol" => new LaunchWidget(app, entry, "Kontrol", "Ses · Sistem", "Kontrol merkezi", () => FeatureWindows.Control(app)),
         _ => throw new ArgumentException(entry.Type),

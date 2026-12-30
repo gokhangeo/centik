@@ -28,7 +28,7 @@ internal static class WidgetCatalog
         new("pano", "Pano", "Kopyaladığın metinler; sabitle, tek tıkla yeniden kopyala.", false),
         new("dosyalar", "Kısayol dosyaları", "Sık kullandığın dosya ve klasörler; sürükle bırak, tıkla kopyala.", false),
         new("personel", "Personel", "Mersin Norm: isim, unvan ve birim araması.", false),
-        new("drop", "Çentik Drop", "QR kod ile aynı ağda dosya ve metin aktar.", false),
+        new("drop", "Çentik Drop", "Bulutsuz Transfer ile telefon ↔ PC şifreli dosya ve metin aktar; aynı Wi-Fi gerekmez.", false),
         new("ai", "Çentik AI", "Yerel Ollama, ekran görüntüsü ve web asistanları.", false),
         new("kontrol", "Kontrol merkezi", "Ses, medya, sistem ve temalar.", false),
     };

@@ -93,7 +93,7 @@ Taşınmış ya da silinmiş dosyalar soluk görünür.
 ## Yeni araçlar
 
 - **Personel:** Mersin Norm sayfası Çentik içinde açılır. Sayfanın mevcut PIN girişi korunur; personeli isim, unvan veya birim ile arayın. Çentik personel tablosunu kendi veri dosyalarına kopyalamaz.
-- **Çentik Drop:** aynı güvenilir Wi-Fi ağındaki iPhone/Android ve PC arasında tarayıcıdan çift yönlü metin ve dosya aktarın. Oturumu siz başlatırsınız; QR bağlantısı 10 dakika geçerlidir, dosya sınırı 32 MB. Yerel HTTP şifreli değildir; hassas veri göndermeyin. Gelen dosyalar Downloads/Centik Drop klasörüne kaydedilir.
+- **Çentik Drop:** Bulutsuz Transfer (gokhangeo.github.io/hub) Çentik penceresinde açılır. PC'de QR'ı gösterin, telefonda Bulutsuz uygulaması veya sayfasıyla okutun; dosya ve metin iki yönlü, uçtan uca şifreli ve doğrudan (WebRTC) gider, buluta yüklenmez. Telefon ve PC farklı ağlarda olabilir; Çentik yerel port açmaz. Dosyaları pencereye sürükleyip bırakabilirsiniz; gelenler otomatik olarak Downloads/Centik Drop klasörüne kaydedilir (çok büyük dosyalarda sayfa kayıt yeri sorabilir).
 - **Çentik AI:** Ollama `127.0.0.1:11434` üzerindeki yerel modelleri kullanır. Ekran kırpma ve panodan görsel ekleme vardır; görüntü için görsel destekli model seçin. Web asistanları tarayıcıda açılır, veriler otomatik gönderilmez.
 - **Kontrol merkezi:** ses/medya düğmeleri, Windows bağlantı/ekran ayarları, CPU/RAM göstergesi, GPU için Görev Yöneticisi ve dört yeni renk teması. Tam ekran algılandığında bot takibi durur.
 - Yeni kartlar mevcut widget sırası ve kimlikleri korunarak bir kez eklenir; isterseniz kaldırabilirsiniz. Açılışta dok gösterimi, sık güncelleme denetimi ve otomatik kurulum Ayarlar → Genel'den değiştirilebilir.

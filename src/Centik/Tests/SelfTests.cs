@@ -83,8 +83,12 @@ internal static class SelfTests
         });
         Safe("Drop", () =>
         {
-            Check("Yalnız özel IPv4 adresleri", DropSession.PrivateAddress(System.Net.IPAddress.Parse("192.168.1.10")) && !DropSession.PrivateAddress(System.Net.IPAddress.Parse("8.8.8.8")) && !DropSession.PrivateAddress(System.Net.IPAddress.Loopback));
-            Check("Dosya yolu temizlenir", DropSession.CleanName("../rapor.pdf") == "rapor.pdf");
+            Check("Yalnız Bulutsuz sayfası açılır", DropFiles.IsHubPage("https://gokhangeo.github.io/hub/") && DropFiles.IsHubPage("https://gokhangeo.github.io/hub/#oda") && !DropFiles.IsHubPage("https://gokhangeo.github.io/mersin-norm/") && !DropFiles.IsHubPage("http://gokhangeo.github.io/hub/") && !DropFiles.IsHubPage("https://evil.example/hub/"));
+            Check("İndirme blob'u yalnız Bulutsuz kaynaklı", DropFiles.IsHubBlob("blob:https://gokhangeo.github.io/1234") && !DropFiles.IsHubBlob("blob:https://evil.example/1234"));
+            Check("Dosya yolu temizlenir", DropFiles.CleanName("../rapor.pdf") == "rapor.pdf" && DropFiles.CleanName("") == "dosya");
+            var dir = Path.Combine(Path.GetTempPath(), "centik-drop-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+            try { File.WriteAllText(Path.Combine(dir, "a.txt"), "x"); Check("Aynı adlı dosya üzerine yazılmaz", Path.GetFileName(DropFiles.UniquePath(dir, "a.txt")) == "a (2).txt"); }
+            finally { try { Directory.Delete(dir, true); } catch { } }
         });
         Safe("Güncelleme", () =>
         {
