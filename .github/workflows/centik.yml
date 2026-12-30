@@ -1,0 +1,113 @@
+name: Çentik Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: centik-release
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      # Uygulama sürümü = etiket (3.0.N); N, depodaki en yüksek centik-v3.0.* etiketinden bir fazlasıdır (en az 6,
+      # çünkü eski rea deposundaki son sürüm 3.0.5'ti). Yerleşik güncelleyici bu numarayı karşılaştırır.
+      - name: Sürüm numarası
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
+          if ($LASTEXITCODE -ne 0) { throw "Sürümler okunamadı." }
+          $max = 5
+          foreach ($t in $tags) { if ($t -match '^centik-v3\.0\.(\d+)$' -and [int]$Matches[1] -gt $max) { $max = [int]$Matches[1] } }
+          $surum = "3.0.$($max + 1)"
+          "SURUM=$surum" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Sürüm: $surum"
+      - name: Yayınla (tek dosya, win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish src/Centik/Centik.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false `
+            -p:DebugType=None -p:Version=$env:SURUM -o publish --nologo
+          if ($LASTEXITCODE -ne 0) { throw "Yayınlama başarısız." }
+      - name: Kendi kendine test
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "publish/Centik.exe" -ArgumentList "--self-test","--report","`"$PWD/publish/self-test.txt`"" -Wait -PassThru
+          Get-Content publish/self-test.txt
+          if ($p.ExitCode -ne 0) { throw "Kendi kendine test başarısız." }
+      - name: Paketle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist, paket | Out-Null
+          Copy-Item publish/Centik.exe paket/Centik.exe
+          Copy-Item LICENSE paket/LICENSE
+          Copy-Item licenses/* paket/
+          Compress-Archive -Path paket/* -DestinationPath dist/Centik-win-x64-Portable.zip -Force
+          Copy-Item publish/Centik.exe dist/Centik-win-x64-Setup.exe
+          $lines = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + "  " + $_.Name }
+          [IO.File]::WriteAllText("$PWD/dist/SHA256SUMS", ($lines -join "`n") + "`n")
+          Get-Content dist/SHA256SUMS
+      - name: Sürüm notu
+        shell: pwsh
+        run: |
+          $notes = @"
+          Çentik $env:SURUM (Windows 11 x64)
+
+          Ekranında yaşayan bot ve ondan açılan yan dok: görev geri sayımı, dijital/analog saat, pil ve bağlantı, altı hafta serisi, su bardağı, yapışkan notlar, pano ve kısayol dosyaları.
+
+          İndirme:
+          - Kurulum: Centik-win-x64-Setup.exe (yalnızca senin kullanıcın için kurulur, yönetici izni gerekmez)
+          - Kurulumsuz: Centik-win-x64-Portable.zip (çıkar, Centik.exe'yi aç)
+          - Doğrulama: SHA256SUMS
+
+          Kurulu sürüm yeni sürümleri kendisi denetler (Ayarlar → Genel → Güncellemeler). GitHub anahtarı gerekmez.
+          Not: 3.0.5 ve öncesi eski depoya baktığı için bu sürüme bir kez elle geçin; sonrası otomatik.
+          "@
+          [IO.File]::WriteAllText("$PWD/dist/notlar.md", ($notes -replace '(?m)^ {10}', ''))
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true  # kota dolsa da derleme/yayın sürsün
+        with:
+          retention-days: 3  # kalıcı dosyalar release'te
+          name: Centik-windows
+          path: |
+            dist/Centik-win-x64-Portable.zip
+            dist/Centik-win-x64-Setup.exe
+            dist/SHA256SUMS
+          if-no-files-found: error
+      - name: Sürüm yayınla (yalnızca main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: centik-v${{ env.SURUM }}
+          name: Çentik ${{ env.SURUM }} (Windows)
+          make_latest: true
+          files: |
+            dist/Centik-win-x64-Setup.exe
+            dist/Centik-win-x64-Portable.zip
+            dist/SHA256SUMS
+          body_path: dist/notlar.md
+      - name: Eski sürümleri sil (yalnızca sonuncu kalsın)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/eski-surumleri-sil.sh" '^centik-v[0-9]' "centik-v${SURUM}"

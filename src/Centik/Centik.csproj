@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\island.ico</ApplicationIcon>
+    <AssemblyName>Centik</AssemblyName>
+    <RootNamespace>Centik</RootNamespace>
+    <Version>3.0.6</Version>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <Title>Çentik</Title>
+    <Product>Çentik</Product>
+    <Company>Çentik</Company>
+    <Description>Çentik: bot ve yan dok</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/gokhangeo/centik</RepositoryUrl>
+    <!-- WPF owns DPI awareness; WinForms is used only for Screen, PowerStatus and NotifyIcon. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <StartupObject>Centik.App</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\island.ico" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="Centik.LICENSE" />
+    <EmbeddedResource Include="..\..\licenses\DOTNET-LICENSE.txt" LogicalName="Centik.DOTNET-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\licenses\DOTNET-ThirdPartyNotices.txt" LogicalName="Centik.DOTNET-ThirdPartyNotices.txt" />
+  </ItemGroup>
+</Project>
