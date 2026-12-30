@@ -490,7 +490,7 @@ internal sealed class DockWindow : Window
         Expanded = false; collapsing = false; edgeCompact = false; edgeAnchor = null; leftAt = null;
         ResetMotion(); edgeShown = true;
         Rebuild();
-        if (!suppressed) { Show(); UpdateLayout(); Reposition(); Native.BehindForeground(this); if (app.Settings.CollapseOnLeave) SetEdgeCompact(true); }
+        if (!suppressed) { Show(); UpdateLayout(); Reposition(); Native.BehindForeground(this); if (app.Settings.CollapseOnLeave && !app.Settings.AutoHide) SetEdgeCompact(true); }
         pointer.Interval = TimeSpan.FromMilliseconds(100);
         pointer.Start();
     }
@@ -576,7 +576,8 @@ internal sealed class DockWindow : Window
             }
             return;
         }
-        if (app.Settings.CollapseOnLeave)
+        // Auto-hide wins over the compact bot: the rail slides away and returns when the pointer reaches the edge.
+        if (app.Settings.CollapseOnLeave && !app.Settings.AutoHide)
         {
             if (!edgeShown) SetEdgeShown(true);
             if (edgeCompact)
@@ -614,7 +615,7 @@ internal sealed class DockWindow : Window
     {
         if (suppressed == value) return; suppressed = value;
         if (value) { if (BotMode) { if (Expanded) Collapse(); } else Hide(); }
-        else if (!BotMode) { Show(); UpdateLayout(); Reposition(); Native.BehindForeground(this); if (app.Settings.CollapseOnLeave) SetEdgeCompact(true); }
+        else if (!BotMode) { Show(); UpdateLayout(); Reposition(); Native.BehindForeground(this); if (app.Settings.CollapseOnLeave && !app.Settings.AutoHide) SetEdgeCompact(true); }
     }
     public bool Suppressed => suppressed;
 

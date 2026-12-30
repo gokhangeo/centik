@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\island.ico</ApplicationIcon>
     <AssemblyName>Centik</AssemblyName>
     <RootNamespace>Centik</RootNamespace>
-    <Version>3.0.6</Version>
+    <Version>3.0.7</Version>
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <Title>Çentik</Title>
